@@ -1,0 +1,127 @@
+{
+  "usr/bin/bwrap": {
+    "mode": 493,
+    "sha256": "55a92a67a84fc861e29b9d3a93a57a3b24d1488a81d667d946ddc62281227226",
+    "source": "usr/bin/bwrap"
+  },
+  "usr/bin/xdg-dbus-proxy": {
+    "mode": 493,
+    "sha256": "d558cb1636d169f11eafc30320cb56325025de08871f432bec6179626c90b852",
+    "source": "usr/bin/xdg-dbus-proxy"
+  },
+  "usr/lib/libcap.so.2": {
+    "mode": 493,
+    "sha256": "bdbe867ec181c963d60d53e959f08b54570ceeb608a599bd39374d54e4b4a55e",
+    "source": "usr/lib/libcap.so.2.78"
+  },
+  "usr/lib/libepoxy.so.0": {
+    "mode": 493,
+    "sha256": "3186ec03ed6b419f7595d9bffeea23da397a7aca572e8316f35ae938d1f4773f",
+    "source": "usr/lib/libepoxy.so.0.0.0"
+  },
+  "usr/lib/libgcrypt.so.20": {
+    "mode": 493,
+    "sha256": "0f9f5fdf80d3e51a19495c37f8d524f3fa55f8a1d820968e0a13b67339b9c062",
+    "source": "usr/lib/libgcrypt.so.20.4.3"
+  },
+  "usr/lib/libgpg-error.so.0": {
+    "mode": 493,
+    "sha256": "3271d9748136a76b76914f22db042911be408f166057129b7cdd3a73172cb6b4",
+    "source": "usr/lib/libgpg-error.so.0.39.3"
+  },
+  "usr/lib/libgstfft-1.0.so.0": {
+    "mode": 493,
+    "sha256": "a77462d67ab6e5efcdd05e0a348cdcd889cf15758ebd930fa79d6522e9c7e9df",
+    "source": "usr/lib/libgstfft-1.0.so.0.2603.0"
+  },
+  "usr/lib/libharfbuzz-icu.so.0": {
+    "mode": 493,
+    "sha256": "e577cf7dc19a2fcb646ccc7b7ba9afaca4556a36c1e59914c322435c77d05bac",
+    "source": "usr/lib/libharfbuzz-icu.so.0.61121.0"
+  },
+  "usr/lib/libhyphen.so.0": {
+    "mode": 493,
+    "sha256": "35013bd93a014ce485548f71dc74ccc356bb0cb2dd82fc3b9faf41b55f44b2a8",
+    "source": "usr/lib/libhyphen.so.0.3.0"
+  },
+  "usr/lib/libicudata.so.76": {
+    "mode": 493,
+    "sha256": "d89d583970c3ccc41bd82fede651cbb909e6a4f022b1a08fde1881563a16952e",
+    "source": "usr/lib/libicudata.so.76.1"
+  },
+  "usr/lib/libicui18n.so.76": {
+    "mode": 493,
+    "sha256": "bc37529f84fecd21c703407b49be98d5812785139dd5b453939453c0d0986da5",
+    "source": "usr/lib/libicui18n.so.76.1"
+  },
+  "usr/lib/libicuuc.so.76": {
+    "mode": 493,
+    "sha256": "4302648a9d24d0a8a08001458b3c1827757cdaace6dbfb499b4464601c7b3a31",
+    "source": "usr/lib/libicuuc.so.76.1"
+  },
+  "usr/lib/libidn2.so.0": {
+    "mode": 493,
+    "sha256": "80ba590f0cd2636ea78e28496bee804ff08e08540c9b47265178ee65089c9a3c",
+    "source": "usr/lib/libidn2.so.0.4.0"
+  },
+  "usr/lib/libjpeg.so.8": {
+    "mode": 493,
+    "sha256": "b57cc4fe0e16dd7cbda8aeda32e8797216f9ebff5705a13c90721c7fb123e8d8",
+    "source": "usr/lib/libjpeg.so.8.3.2"
+  },
+  "usr/lib/libjson-glib-1.0.so.0": {
+    "mode": 493,
+    "sha256": "abe1a109725e6ca6db146bd13162220cee30e753a0aaeed1b3f88a5d52bafc39",
+    "source": "usr/lib/libjson-glib-1.0.so.0.1000.8"
+  },
+  "usr/lib/libnghttp2.so.14": {
+    "mode": 493,
+    "sha256": "47cea1fe283c02b867727d81e3b5c025e02723e30c37951f71e15ebf3ead776b",
+    "source": "usr/lib/libnghttp2.so.14.29.4"
+  },
+  "usr/lib/libpsl.so.5": {
+    "mode": 493,
+    "sha256": "ed324d83bc72b6888d8f3f4802113b03a403efa855dc01be8a9424ea4fb2fca5",
+    "source": "usr/lib/libpsl.so.5.3.5"
+  },
+  "usr/lib/libseccomp.so.2": {
+    "mode": 493,
+    "sha256": "dc273ab83986b2e3d4f494a98daed0292ba22dd66273ded407e0e847dec54b1d",
+    "source": "usr/lib/libseccomp.so.2.6.1"
+  },
+  "usr/lib/libsoup-3.0.so.0": {
+    "mode": 493,
+    "sha256": "93019a9a28259f7ee9c8b6d801f9b9a77c991cea76ad5531c0a9ce8ab456ed98",
+    "source": "usr/lib/libsoup-3.0.so.0.7.4"
+  },
+  "usr/lib/libsqlite3.so.0": {
+    "mode": 493,
+    "sha256": "c79e65eba9352b19e77204a95f2ba0a89848f43d9ef40b58a31856f11ebf6f76",
+    "source": "usr/lib/libsqlite3.so.3.49.2"
+  },
+  "usr/lib/libtasn1.so.6": {
+    "mode": 493,
+    "sha256": "1af6c4ce2b1d6f4da66dd5b1d5deb2ee3df7c1d9bdb8c5bf1908bfa11329b802",
+    "source": "usr/lib/libtasn1.so.6.6.5"
+  },
+  "usr/lib/libunistring.so.5": {
+    "mode": 493,
+    "sha256": "cfd9f95d6c47c4e97fc2c888523f0626df4358a56d751bbbe6daee9fe161cd7a",
+    "source": "usr/lib/libunistring.so.5.2.0"
+  },
+  "usr/lib/libwebpdemux.so.2": {
+    "mode": 493,
+    "sha256": "b5564665a08022393fa7dc05dde5ee8bb3375ed54cbe6b5ff362881b300802ac",
+    "source": "usr/lib/libwebpdemux.so.2.0.16"
+  },
+  "usr/lib/libxkbcommon.so.0": {
+    "mode": 493,
+    "sha256": "6b6ac4ecb580448bf4caa4f35a46fbe187008e7959f4cfa30d55f8ce6d824da3",
+    "source": "usr/lib/libxkbcommon.so.0.8.1"
+  },
+  "usr/lib/libxslt.so.1": {
+    "mode": 493,
+    "sha256": "fe6cfb57b4eef6cceca4e3b481b139e7d5626514d11817746dd823caf7531d07",
+    "source": "usr/lib/libxslt.so.1.1.43"
+  }
+}
