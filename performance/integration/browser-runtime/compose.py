@@ -25,6 +25,9 @@ CI_PLATFORM_MANIFEST = "8e7181339cd6a0d24d00603d40903cf881a956531894987ac77fedde
 PLATFORM_MANIFESTS = {PLATFORM_MANIFEST, CI_PLATFORM_MANIFEST}
 HISTORICAL_WPE = "5ea882d4fa5f18a22ee4836782cb9073533b34dc"
 HISTORICAL_ARCHIVE = "387668ae3bd247bba6bb152186473d04aed2afa212a320e0ad52d54103614929"
+DIAGNOSTIC_WPE = "fc8a5242284fc6b3c571c76af9f4ee1d0a037223"
+DIAGNOSTIC_PROFILE = "2e148843366d72590fb085de1aac2f0a9e714ef9cf867c3c5ca69431d8192291"
+DIAGNOSTIC_PATCH = "87f6f8d66d538c1aa1963a6655aa3acc047da2bdcbc6a4c8c75970d62c8d6c92"
 DIGEST = re.compile(r"[0-9a-f]{64}")
 COMMIT = re.compile(r"[0-9a-f]{40}")
 SONAME = re.compile(r"[A-Za-z0-9_.+-]+")
@@ -144,12 +147,12 @@ def key_values(text):
     return result
 
 
-def validate_profile(raw, marker, expected):
+def validate_profile(raw, marker, expected, diagnostic=False):
     require(hashlib.sha256(raw).hexdigest() == expected
             and marker.get("source_profile_sha256") == expected, "source profile mismatch")
     lines = raw.decode("ascii").splitlines()
     require(lines[:5] == ["depth=1", "live=0", "jit=0", "cmake_jit=OFF",
-                          "runtime_jit_default=OFF"] and len(lines) == 7,
+                          "runtime_jit_default=OFF"] and len(lines) == (8 if diagnostic else 7),
             "wrong baseline source profile")
     for row, name in zip(lines[5:], (
         "0001-acceleratedsurface-depth-only-fallback.patch",
@@ -157,6 +160,10 @@ def validate_profile(raw, marker, expected):
     )):
         require(re.fullmatch(r"patch=" + re.escape(name) + r" [0-9a-f]{64}", row),
                 "unexpected baseline patch selection")
+    if diagnostic:
+        require(expected == DIAGNOSTIC_PROFILE and marker.get("source_sha") == DIAGNOSTIC_WPE
+                and lines[7] == "patch=0005-presentation-boundary-trace.patch " + DIAGNOSTIC_PATCH,
+                "unapproved presentation diagnostic profile")
 
 
 def extract_wpe(archive, archive_sha, source, profile_sha, historical, root):
@@ -229,7 +236,8 @@ def extract_wpe(archive, archive_sha, source, profile_sha, historical, root):
         require(any(row.startswith(name + "-1.26.3-r0 ") for row in packages),
                 f"wrong producer package ABI: {name}")
     if not historical:
-        validate_profile(meta["SOURCE-PROFILE.txt"], marker, profile_sha)
+        validate_profile(meta["SOURCE-PROFILE.txt"], marker, profile_sha,
+                         diagnostic=(source == DIAGNOSTIC_WPE and profile_sha == DIAGNOSTIC_PROFILE))
     # Resolve only the WPE SONAME aliases, inside the new root; do not extract
     # arbitrary symbolic links from either archive.
     versions = [n for n in selected if re.fullmatch(

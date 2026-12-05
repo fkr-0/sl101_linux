@@ -30,6 +30,34 @@ class AdmissionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ci.admit(self.run_data(), 42, True)
 
+    def test_diagnostic_requires_exact_run_and_explicit_mode(self):
+        import compose as c
+        run = {**self.run_data(), 'head_sha': c.DIAGNOSTIC_WPE,
+               'head_branch': ci.DIAGNOSTIC_BRANCH, 'id': ci.DIAGNOSTIC_RUN}
+        self.assertEqual(ci.admit(run, ci.DIAGNOSTIC_RUN, diagnostic=True), c.DIAGNOSTIC_WPE)
+        with self.assertRaises(ValueError):
+            ci.admit(run, ci.DIAGNOSTIC_RUN)
+        with self.assertRaises(ValueError):
+            ci.admit(run, ci.DIAGNOSTIC_RUN, historical=True, diagnostic=True)
+        for field, value in [('head_sha', 'a' * 40), ('head_branch', 'main'), ('status', 'in_progress'), ('conclusion', 'failure')]:
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                ci.admit({**run, field: value}, ci.DIAGNOSTIC_RUN, diagnostic=True)
+
+    def test_diagnostic_profile_not_admitted_as_baseline(self):
+        import compose as c
+        raw = ("depth=1\nlive=0\njit=0\ncmake_jit=OFF\nruntime_jit_default=OFF\n"
+               "patch=0001-acceleratedsurface-depth-only-fallback.patch d78199b298fc751b5b4085e4ec14a956984ce00b3683ff81b4ed88d9deca089d\n"
+               "patch=0004-texturemapper-repaint-discriminator.patch 5d5d87476da26267f977fd81254349b47eb5ad27eef21df33f940eac0f47693b\n"
+               "patch=0005-presentation-boundary-trace.patch " + c.DIAGNOSTIC_PATCH + "\n").encode()
+        marker = {'source_sha': c.DIAGNOSTIC_WPE, 'source_profile_sha256': c.DIAGNOSTIC_PROFILE}
+        c.validate_profile(raw, marker, c.DIAGNOSTIC_PROFILE, diagnostic=True)
+        with self.assertRaises(ValueError):
+            c.validate_profile(raw, marker, c.DIAGNOSTIC_PROFILE)
+        with self.assertRaises(ValueError):
+            c.validate_profile(raw, {**marker, 'source_sha': 'a' * 40}, c.DIAGNOSTIC_PROFILE, diagnostic=True)
+        with self.assertRaises(ValueError):
+            c.validate_profile(raw.replace(b'live=0', b'live=1'), marker, c.DIAGNOSTIC_PROFILE, diagnostic=True)
+
     def test_wrong_seed_never_extracts(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d); archive = p / 'bad'; archive.write_bytes(b'wrong')
