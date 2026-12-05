@@ -28,12 +28,12 @@ HISTORICAL_ARCHIVE = "387668ae3bd247bba6bb152186473d04aed2afa212a320e0ad52d54103
 DIAGNOSTIC_WPE = "fc8a5242284fc6b3c571c76af9f4ee1d0a037223"
 DIAGNOSTIC_PROFILE = "2e148843366d72590fb085de1aac2f0a9e714ef9cf867c3c5ca69431d8192291"
 DIAGNOSTIC_PATCH = "87f6f8d66d538c1aa1963a6655aa3acc047da2bdcbc6a4c8c75970d62c8d6c92"
-FOLLOWUP_WPE = "2f1d4d99c9535724d96a071e389f4d795a4a3be6"
-FOLLOWUP_PROFILE = "d1fcb8a4d133c4b5f02b806565c72086694c7076431bf9b680391f7c90ce37cc"
+FOLLOWUP_WPE = "5bc130fae9fc5f5358de225e8d82da368962b045"
+FOLLOWUP_PROFILE = "3d41f728f75945a5e147edbc7ca66857c594743309a840a760a61eef1c065081"
 FOLLOWUP_PATCHES = (
     "patch=0001-acceleratedsurface-depth-only-fallback.patch d78199b298fc751b5b4085e4ec14a956984ce00b3683ff81b4ed88d9deca089d",
     "patch=0004-texturemapper-repaint-discriminator.patch 5d5d87476da26267f977fd81254349b47eb5ad27eef21df33f940eac0f47693b",
-    "patch=0005-presentation-boundary-trace.patch f5cf90d709a7dcee071cd94cde58969d3cef7ef2caa2ab2bd1c379c85cb07d21",
+    "patch=0005-presentation-boundary-trace.patch 5657e19a2682c08b8122feaa933b456427aac6d8e28a8cb2ef3d832a00798c90",
     "patch=0006-w7-media-sync-observation.patch c8cafb3efddcc4024e6e01c8d3264c3e9f0fc67169969d4207a3fb0fec96872a",
     "patch=0007-w8-i420-path-observation.patch f5756aa36316d989373bc6aae1cd7cc5edb4e12994d0e2c6cb8161420316cd47",
 )

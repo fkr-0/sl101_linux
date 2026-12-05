@@ -13,9 +13,9 @@ Source provenance: the seed uses the recorded Grate 25.0.7 candidate patch seque
 ### W7/W8 follow-up observation profile
 
 The separately reviewed W7/W8 producer projection is pinned to source
-`2f1d4d99c9535724d96a071e389f4d795a4a3be6` on
-`integration/w7-w8-presentation-ci-20261205`, with the exact ten-line
-profile SHA256 `d1fcb8a4d133c4b5f02b806565c72086694c7076431bf9b680391f7c90ce37cc`.
+`5bc130fae9fc5f5358de225e8d82da368962b045` on
+`ci/w7-w8-presentation-roi-20261205`, with the exact ten-line
+profile SHA256 `3d41f728f75945a5e147edbc7ca66857c594743309a840a760a61eef1c065081`.
 It includes 0001, 0004, the newer DMA-BUF identity 0005, and observation-only
 0006/0007, with live seeking and JIT disabled. Existing eight-line
 presentation and seven-line baseline profiles remain distinct. The
@@ -27,3 +27,5 @@ incomplete runs, other source revisions and downgraded or reordered patches.
 A different final producer commit or branch requires a new reviewed pin.
 The platform seed is unchanged and the output remains diagnostic,
 UNQUALIFIED and nondeployable. No physical GPU qualification is inferred.
+
+The previous W7/W8 projection is superseded by the ROI attachment-identity and storage-extent correction. Its older source and profile are rejected.

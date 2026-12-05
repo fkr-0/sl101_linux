@@ -87,7 +87,7 @@ class AdmissionTests(unittest.TestCase):
                 c.validate_profile(raw, marker, c.FOLLOWUP_PROFILE, **kwargs)
         for bad in (raw.replace(b'live=0', b'live=1'),
                     raw.replace(b'jit=0', b'jit=1'),
-                    raw.replace(b'f5cf90d709a7dcee071cd94cde58969d3cef7ef2caa2ab2bd1c379c85cb07d21',
+                    raw.replace(b'5657e19a2682c08b8122feaa933b456427aac6d8e28a8cb2ef3d832a00798c90',
                                 c.DIAGNOSTIC_PATCH.encode()),
                     ("\n".join(lines[:-2] + lines[-2:][::-1]) + "\n").encode(),
                     ("\n".join(lines[:-1]) + "\n").encode()):
