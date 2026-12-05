@@ -9,3 +9,21 @@ The accepted source profile is `ee4ed16018a75f214d312172a0f9e58a97b430334f91a17e
 Local rehearsal of the exact seed and historical WPE archive: 207 files, 230187353 unique bytes. All browser/child-process/graphics ELF loader checks and factory checks passed with the ARMv7 Alpine Docker image; 48 video and 94 audio checksum/PTS records matched across both decoder profiles. This is not a GPU execution or browser pixel proof. `test_ci_bundle.py` exercises foreign/failed run rejection, historical source separation, wrong seed and wrong producer hash. Physical sandbox, resources, pixels, performance and release review remain outstanding. Neither the seed nor resulting CI artifacts may be installed on a tablet as production.
 
 Source provenance: the seed uses the recorded Grate 25.0.7 candidate patch sequence 0082, 0094, 0095, 0096, 0097 followed by its corrective 0098 (not the rejected 0097-only runtime), GStreamer 1.26.3-r0, FFmpeg 6.1.2-r2, P1 and HLS candidate patches. Upstream projects: Mesa/Grate, libdrm, GStreamer, FFmpeg, Alpine Linux v3.22; upstream source and package licenses remain applicable. The seed does not attest a complete independent historical source rebuild or redistribution/license review. Do not treat this CI input as a general release.
+
+### W7/W8 follow-up observation profile
+
+The separately reviewed W7/W8 producer projection is pinned to source
+`2f1d4d99c9535724d96a071e389f4d795a4a3be6` on
+`integration/w7-w8-presentation-ci-20261205`, with the exact ten-line
+profile SHA256 `d1fcb8a4d133c4b5f02b806565c72086694c7076431bf9b680391f7c90ce37cc`.
+It includes 0001, 0004, the newer DMA-BUF identity 0005, and observation-only
+0006/0007, with live seeking and JIT disabled. Existing eight-line
+presentation and seven-line baseline profiles remain distinct. The
+follow-up is **manual-only** until its exact producer run exists: supply
+the chosen successful run ID and the explicit `--followup` flag. Admission
+requires the trusted workflow, repository, dispatch event, run ID, branch,
+source and exact selected profile/patch bytes. It rejects mixed modes,
+incomplete runs, other source revisions and downgraded or reordered patches.
+A different final producer commit or branch requires a new reviewed pin.
+The platform seed is unchanged and the output remains diagnostic,
+UNQUALIFIED and nondeployable. No physical GPU qualification is inferred.

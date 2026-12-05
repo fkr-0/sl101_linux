@@ -87,6 +87,20 @@ class ComposeTest(unittest.TestCase):
         self.assertEqual(c.sha(out / self.version), c.sha(out / "usr/lib/libWPEWebKit-2.0.so.1"))
         self.assertFalse((out / "usr/include/unshipped.h").exists())
 
+    def test_exact_followup_archive_profile(self):
+        self.source = c.FOLLOWUP_WPE
+        self.profile = ("depth=1", "live=0", "jit=0", "cmake_jit=OFF",
+                        "runtime_jit_default=OFF", *c.FOLLOWUP_PATCHES)
+        receipt = self.extract()
+        self.assertEqual(receipt["source"], c.FOLLOWUP_WPE)
+        self.assertEqual(receipt["profile_sha256"], c.FOLLOWUP_PROFILE)
+
+    def test_followup_archive_wrong_source_rejected(self):
+        self.profile = ("depth=1", "live=0", "jit=0", "cmake_jit=OFF",
+                        "runtime_jit_default=OFF", *c.FOLLOWUP_PATCHES)
+        with self.assertRaisesRegex(ValueError, "source profile"):
+            self.extract()
+
     def test_unsafe_paths(self):
         for name in ("", ".", "../x", "/x", "a//b", "a/../b", "a/./b", "a\nb"):
             with self.subTest(name=name), self.assertRaises(ValueError):

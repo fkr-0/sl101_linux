@@ -15,6 +15,7 @@ WORKFLOW = ".github/workflows/nurabrowser-wpe-musl-producer.yml"
 HISTORICAL_RUN = 46558641057
 DIAGNOSTIC_RUN = 47464892907
 DIAGNOSTIC_BRANCH = "ci/presentation-boundary-20261205"
+FOLLOWUP_BRANCH = "integration/w7-w8-presentation-ci-20261205"
 INPUT_SHA = "6c1a81c04f1367ca3ab19f0b3c7610691fdef7709209f667a95e2351d60b12f2"
 PUBLICATION_SHA = "f778bc896ef46f9c41cbc09f5ab7522841a1e2e90450f903f0bc42efd7fb75a0"
 PROFILE_SHA = "ee4ed16018a75f214d312172a0f9e58a97b430334f91a17ee8258734628d8e43"
@@ -24,8 +25,8 @@ ASSET_URL = "https://github.com/fkr-0/sl101_linux/releases/download/ci-grate0098
 RECIPE = Path(__file__).resolve().parent
 
 
-def admit(run, run_id, historical=False, diagnostic=False):
-    c.require(not (historical and diagnostic), "conflicting admission modes")
+def admit(run, run_id, historical=False, diagnostic=False, followup=False):
+    c.require(sum((historical, diagnostic, followup)) <= 1, "conflicting admission modes")
     c.require(type(run_id) is int and run_id > 0 and run.get("id") == run_id,
               "producer run identity mismatch")
     c.require(run.get("path") == WORKFLOW and run.get("status") == "completed"
@@ -42,6 +43,9 @@ def admit(run, run_id, historical=False, diagnostic=False):
         c.require(run_id == DIAGNOSTIC_RUN and source == c.DIAGNOSTIC_WPE
                   and run.get("head_branch") == DIAGNOSTIC_BRANCH,
                   "diagnostic control requires exact approved run, branch and source")
+    elif followup:
+        c.require(source == c.FOLLOWUP_WPE and run.get("head_branch") == FOLLOWUP_BRANCH,
+                  "follow-up control requires exact approved branch and source")
     else:
         c.require(run.get("head_branch") == "main" and source != c.HISTORICAL_WPE,
                   "producer must be main, not historical control")
@@ -107,8 +111,9 @@ def producer_archive(directory):
 
 
 def assemble(args):
-    source = admit(json.loads(args.run.read_text()), args.run_id, args.historical, args.diagnostic)
-    profile_sha = None if args.historical else (c.DIAGNOSTIC_PROFILE if args.diagnostic else PROFILE_SHA)
+    source = admit(json.loads(args.run.read_text()), args.run_id, args.historical, args.diagnostic, args.followup)
+    profile_sha = None if args.historical else (c.FOLLOWUP_PROFILE if args.followup else
+                                                c.DIAGNOSTIC_PROFILE if args.diagnostic else PROFILE_SHA)
     archive, digest = producer_archive(args.wpe)
     extract_seed(args.seed, args.inputs)
     c.compose(argparse.Namespace(
@@ -122,6 +127,7 @@ def assemble(args):
         "schema": "sl101-ci-composition-v1", "producer_run": args.run_id,
         "source_sha": source, "profile_sha256": profile_sha,
         "presentation_diagnostic": args.diagnostic,
+        "media_followup_diagnostic": args.followup,
         "wpe_archive_sha256": digest, "seed_archive_sha256": INPUT_SHA,
         "platform_manifest_sha256": c.CI_PLATFORM_MANIFEST,
         "manifest_sha256": manifest, "historical_control": args.historical,
@@ -141,13 +147,17 @@ def finalize(args):
               and manifest["platform_manifest_sha256"] == c.CI_PLATFORM_MANIFEST,
               "composition receipt mismatch")
     diagnostic = receipt.get("presentation_diagnostic", False)
-    c.require(type(diagnostic) is bool and
-              receipt["profile_sha256"] == (None if receipt["historical_control"] else
-                  c.DIAGNOSTIC_PROFILE if diagnostic else PROFILE_SHA)
+    followup = receipt.get("media_followup_diagnostic", False)
+    historical = receipt["historical_control"]
+    c.require(all(type(mode) is bool for mode in (historical, diagnostic, followup))
+              and sum((historical, diagnostic, followup)) <= 1
+              and receipt["profile_sha256"] == (None if historical else
+                  c.FOLLOWUP_PROFILE if followup else c.DIAGNOSTIC_PROFILE if diagnostic else PROFILE_SHA)
               and receipt["profile_sha256"] == manifest["wpe"]["profile_sha256"]
               and (not diagnostic or (receipt["producer_run"] == DIAGNOSTIC_RUN
-                  and receipt["source_sha"] == c.DIAGNOSTIC_WPE
-                  and not receipt["historical_control"])), "diagnostic/profile receipt mismatch")
+                  and receipt["source_sha"] == c.DIAGNOSTIC_WPE))
+              and (not followup or (type(receipt["producer_run"]) is int and receipt["producer_run"] > 0
+                  and receipt["source_sha"] == c.FOLLOWUP_WPE)), "diagnostic/profile receipt mismatch")
     log = (args.results / "run.log").read_text().splitlines()
     for marker in ("BROWSER_AND_GRAPHICS_LOADER_PASS", "MATCHED_OFFLINE_DECODE_PTS_CHECKSUMS_PASS",
                    "HOST_LOADER_AND_MEDIA_ONLY_NOT_BROWSER_PIXELS"):
@@ -175,6 +185,7 @@ def main():
         p.add_argument("--run-id", type=int, required=True)
         p.add_argument("--historical", action="store_true")
         p.add_argument("--diagnostic", action="store_true")
+        p.add_argument("--followup", action="store_true", help="explicit approved W7/W8 diagnostic producer")
         if name == "assemble":
             for arg in ("seed", "inputs", "wpe", "output", "receipt"):
                 p.add_argument("--" + arg, type=Path, required=True)
@@ -183,7 +194,7 @@ def main():
         f.add_argument("--" + arg, type=Path, required=True)
     args = parser.parse_args()
     if args.op == "admit":
-        print(admit(json.loads(args.run.read_text()), args.run_id, args.historical, args.diagnostic))
+        print(admit(json.loads(args.run.read_text()), args.run_id, args.historical, args.diagnostic, args.followup))
     elif args.op == "assemble":
         assemble(args)
     else:

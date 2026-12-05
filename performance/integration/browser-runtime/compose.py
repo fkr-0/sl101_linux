@@ -28,6 +28,16 @@ HISTORICAL_ARCHIVE = "387668ae3bd247bba6bb152186473d04aed2afa212a320e0ad52d54103
 DIAGNOSTIC_WPE = "fc8a5242284fc6b3c571c76af9f4ee1d0a037223"
 DIAGNOSTIC_PROFILE = "2e148843366d72590fb085de1aac2f0a9e714ef9cf867c3c5ca69431d8192291"
 DIAGNOSTIC_PATCH = "87f6f8d66d538c1aa1963a6655aa3acc047da2bdcbc6a4c8c75970d62c8d6c92"
+FOLLOWUP_WPE = "2f1d4d99c9535724d96a071e389f4d795a4a3be6"
+FOLLOWUP_PROFILE = "d1fcb8a4d133c4b5f02b806565c72086694c7076431bf9b680391f7c90ce37cc"
+FOLLOWUP_PATCHES = (
+    "patch=0001-acceleratedsurface-depth-only-fallback.patch d78199b298fc751b5b4085e4ec14a956984ce00b3683ff81b4ed88d9deca089d",
+    "patch=0004-texturemapper-repaint-discriminator.patch 5d5d87476da26267f977fd81254349b47eb5ad27eef21df33f940eac0f47693b",
+    "patch=0005-presentation-boundary-trace.patch f5cf90d709a7dcee071cd94cde58969d3cef7ef2caa2ab2bd1c379c85cb07d21",
+    "patch=0006-w7-media-sync-observation.patch c8cafb3efddcc4024e6e01c8d3264c3e9f0fc67169969d4207a3fb0fec96872a",
+    "patch=0007-w8-i420-path-observation.patch f5756aa36316d989373bc6aae1cd7cc5edb4e12994d0e2c6cb8161420316cd47",
+)
+
 DIGEST = re.compile(r"[0-9a-f]{64}")
 COMMIT = re.compile(r"[0-9a-f]{40}")
 SONAME = re.compile(r"[A-Za-z0-9_.+-]+")
@@ -147,10 +157,17 @@ def key_values(text):
     return result
 
 
-def validate_profile(raw, marker, expected, diagnostic=False):
+def validate_profile(raw, marker, expected, diagnostic=False, followup=False):
+    require(not (diagnostic and followup), "conflicting profile modes")
     require(hashlib.sha256(raw).hexdigest() == expected
             and marker.get("source_profile_sha256") == expected, "source profile mismatch")
     lines = raw.decode("ascii").splitlines()
+    if followup:
+        require(expected == FOLLOWUP_PROFILE and marker.get("source_sha") == FOLLOWUP_WPE
+                and lines == ["depth=1", "live=0", "jit=0", "cmake_jit=OFF",
+                              "runtime_jit_default=OFF", *FOLLOWUP_PATCHES],
+                "unapproved W7/W8 follow-up profile")
+        return
     require(lines[:5] == ["depth=1", "live=0", "jit=0", "cmake_jit=OFF",
                           "runtime_jit_default=OFF"] and len(lines) == (8 if diagnostic else 7),
             "wrong baseline source profile")
@@ -237,7 +254,8 @@ def extract_wpe(archive, archive_sha, source, profile_sha, historical, root):
                 f"wrong producer package ABI: {name}")
     if not historical:
         validate_profile(meta["SOURCE-PROFILE.txt"], marker, profile_sha,
-                         diagnostic=(source == DIAGNOSTIC_WPE and profile_sha == DIAGNOSTIC_PROFILE))
+                         diagnostic=(source == DIAGNOSTIC_WPE and profile_sha == DIAGNOSTIC_PROFILE),
+                         followup=(source == FOLLOWUP_WPE and profile_sha == FOLLOWUP_PROFILE))
     # Resolve only the WPE SONAME aliases, inside the new root; do not extract
     # arbitrary symbolic links from either archive.
     versions = [n for n in selected if re.fullmatch(

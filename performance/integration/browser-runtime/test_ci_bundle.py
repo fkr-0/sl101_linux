@@ -58,6 +58,46 @@ class AdmissionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             c.validate_profile(raw.replace(b'live=0', b'live=1'), marker, c.DIAGNOSTIC_PROFILE, diagnostic=True)
 
+    def test_followup_requires_explicit_mode_and_exact_run_branch_source(self):
+        import compose as c
+        run = {**self.run_data(), 'head_sha': c.FOLLOWUP_WPE,
+               'head_branch': ci.FOLLOWUP_BRANCH}
+        self.assertEqual(ci.admit(run, 42, followup=True), c.FOLLOWUP_WPE)
+        for kwargs in ({}, {'diagnostic': True}, {'historical': True},
+                       {'followup': True, 'diagnostic': True},
+                       {'followup': True, 'historical': True}):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                ci.admit(run, 42, **kwargs)
+        for field, value in [('id', 43), ('head_sha', c.DIAGNOSTIC_WPE),
+                             ('head_branch', 'main'), ('status', 'in_progress'),
+                             ('conclusion', 'failure'), ('event', 'pull_request'),
+                             ('head_repository', {'full_name': 'foreign/repo'})]:
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                ci.admit({**run, field: value}, 42, followup=True)
+
+    def test_followup_profile_strict_content_and_mode_separation(self):
+        import compose as c
+        lines = ["depth=1", "live=0", "jit=0", "cmake_jit=OFF",
+                 "runtime_jit_default=OFF", *c.FOLLOWUP_PATCHES]
+        raw = ("\n".join(lines) + "\n").encode()
+        marker = {'source_sha': c.FOLLOWUP_WPE, 'source_profile_sha256': c.FOLLOWUP_PROFILE}
+        c.validate_profile(raw, marker, c.FOLLOWUP_PROFILE, followup=True)
+        for kwargs in ({}, {'diagnostic': True}, {'diagnostic': True, 'followup': True}):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                c.validate_profile(raw, marker, c.FOLLOWUP_PROFILE, **kwargs)
+        for bad in (raw.replace(b'live=0', b'live=1'),
+                    raw.replace(b'jit=0', b'jit=1'),
+                    raw.replace(b'f5cf90d709a7dcee071cd94cde58969d3cef7ef2caa2ab2bd1c379c85cb07d21',
+                                c.DIAGNOSTIC_PATCH.encode()),
+                    ("\n".join(lines[:-2] + lines[-2:][::-1]) + "\n").encode(),
+                    ("\n".join(lines[:-1]) + "\n").encode()):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                c.validate_profile(bad, marker, c.FOLLOWUP_PROFILE, followup=True)
+        for bad_marker in ({**marker, 'source_sha': c.DIAGNOSTIC_WPE},
+                           {**marker, 'source_profile_sha256': c.DIAGNOSTIC_PROFILE}):
+            with self.assertRaises(ValueError):
+                c.validate_profile(raw, bad_marker, c.FOLLOWUP_PROFILE, followup=True)
+
     def test_wrong_seed_never_extracts(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d); archive = p / 'bad'; archive.write_bytes(b'wrong')
